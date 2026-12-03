@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#20252A"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="4dp">
+
+        <!-- Статус Shizuku и настройки -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvShizukuStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Shizuku: OK"
+                android:textColor="#81C995"
+                android:textSize="11sp"
+                android:maxLines="1"/>
+
+            <Button
+                android:id="@+id/btnSettings"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:text="⚙"
+                android:textSize="22sp"
+                android:textColor="#C4D5F5"
+                android:backgroundTint="#30363D"
+                android:contentDescription="Настройки"/>
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnConnect"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="Подключить"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:textColor="#C4D5F5"
+            android:backgroundTint="#30363D"/>
+
+        <!-- Текущее системное время -->
+
+        <TextView
+            android:id="@+id/tvSystemTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="09:04:38"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:fontFamily="monospace"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMaxTextSize="30sp"
+            android:autoSizeStepGranularity="1sp"/>
+
+        <TextView
+            android:id="@+id/tvSystemDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="03.12.2026"
+            android:textSize="14sp"
+            android:textColor="#A0A8B6"
+            android:includeFontPadding="false"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="6dp"
+            android:background="#41464D"/>
+
+        <!-- Накопительный сдвиг -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Общий сдвиг"
+            android:textColor="#A0A8B6"
+            android:textSize="14sp"/>
+
+        <TextView
+            android:id="@+id/tvTotalOffset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="+00:00"
+            android:textSize="36sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:textColor="#EFC080"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMaxTextSize="36sp"
+            android:autoSizeStepGranularity="1sp"/>
+
+        <!-- Верхний адаптивный отступ -->
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_weight="0.5"/>
+
+        <!-- Цифровые регуляторы -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="5"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center">
+
+            <!-- Часы -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="24dp"
+                    android:gravity="center"
+                    android:text="Ч"
+                    android:textColor="#A0A8B6"
+                    android:textSize="16sp"/>
+
+                <ru.metilenf.timecontrol.CompactNumberPicker
+                    android:id="@+id/npHours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"/>
+
+            </LinearLayout>
+
+            <!-- Десятки минут -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="24dp"
+                    android:gravity="center"
+                    android:text="10м"
+                    android:textColor="#A0A8B6"
+                    android:textSize="16sp"/>
+
+                <ru.metilenf.timecontrol.CompactNumberPicker
+                    android:id="@+id/npTensMinutes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"/>
+
+            </LinearLayout>
+
+            <!-- Минуты -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="24dp"
+                    android:gravity="center"
+                    android:text="М"
+                    android:textColor="#A0A8B6"
+                    android:textSize="16sp"/>
+
+                <ru.metilenf.timecontrol.CompactNumberPicker
+                    android:id="@+id/npMinutes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"/>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Совместимость с предыдущей разметкой -->
+
+        <TextView
+            android:id="@+id/tvOffset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"/>
+
+        <!-- Отступ перед кнопкой прибавления -->
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_weight="0.5"/>
+
+        <!-- Прибавление времени -->
+
+        <Button
+            android:id="@+id/btnAddTime"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:text="+00:15"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:textColor="#17233E"
+            android:backgroundTint="#B4C6F7"
+            android:textAllCaps="false"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="16sp"
+            android:autoSizeMaxTextSize="28sp"
+            android:autoSizeStepGranularity="1sp"/>
+
+        <!-- Автоматическое время -->
+
+		<Switch
+			android:id="@+id/swAutoTime"
+			android:layout_width="match_parent"
+			android:layout_height="56dp"
+			android:layout_marginStart="4dp"
+			android:layout_marginEnd="4dp"
+			android:gravity="center_vertical"
+			android:text="Автовремя"
+			android:textSize="16sp"
+			android:textColor="#FFFFFF"
+			android:switchMinWidth="64dp"
+			android:switchPadding="6dp"
+			android:showText="false"
+			android:splitTrack="false"
+			android:thumb="@drawable/switch_thumb_selector"
+			android:track="@drawable/switch_track"
+			android:thumbTint="@null"
+			android:trackTint="@null"/>
+
+        <!-- Свободное пространство перед сбросом -->
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_weight="1"/>
+
+        <!-- Сброс времени -->
+
+        <Button
+            android:id="@+id/btnRestoreTime"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:text="Сброс времени"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:textColor="#C4D5F5"
+            android:backgroundTint="#30363D"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="16sp"
+            android:autoSizeStepGranularity="1sp"/>
+
+        <!-- Диагностический журнал -->
+
+        <TextView
+            android:id="@+id/tvLog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textColor="#A0A8B6"
+            android:textIsSelectable="true"
+            android:visibility="gone"/>
+
+    </LinearLayout>
+
+</ScrollView>
