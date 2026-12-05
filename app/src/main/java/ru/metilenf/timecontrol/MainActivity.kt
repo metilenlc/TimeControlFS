@@ -1,14 +1,22 @@
 package ru.metilenf.timecontrol
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
@@ -651,7 +659,8 @@ class MainActivity : AppCompatActivity() {
             .setItems(
                 arrayOf(
                     getString(R.string.settings_diagnostic_log),
-                    getString(R.string.settings_check_shizuku_permissions)
+                    getString(R.string.settings_check_shizuku_permissions),
+                    getString(R.string.about_title)
                 )
             ) { _, which ->
 
@@ -668,9 +677,50 @@ class MainActivity : AppCompatActivity() {
                             showLog()
                         }
                     )
+
+                    2 -> showAbout()
                 }
             }
             .setNegativeButton(R.string.dialog_close, null)
+            .show()
+    }
+
+    private fun showAbout() {
+        val dialog = AlertDialog.Builder(this)
+        val content = LayoutInflater.from(dialog.context).inflate(R.layout.dialog_about, null)
+        val versionName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+        content.findViewById<TextView>(R.id.tvAboutVersion).text =
+            getString(R.string.about_version, versionName ?: getString(R.string.about_version_unavailable))
+
+        val email = getString(R.string.about_email_address)
+        content.findViewById<TextView>(R.id.tvAboutEmail).text =
+            getString(R.string.about_email, email)
+
+        content.findViewById<Button>(R.id.btnAboutEmail).setOnClickListener {
+            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
+            try {
+                startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.about_email_app_unavailable, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        content.findViewById<Button>(R.id.btnAboutCopyEmail).setOnClickListener {
+            val clipboard = getSystemService(ClipboardManager::class.java) ?: return@setOnClickListener
+            clipboard.setPrimaryClip(ClipData.newPlainText(email, email))
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                Toast.makeText(this, R.string.about_email_copied, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        dialog
+            .setTitle(R.string.about_title)
+            .setView(content)
+            .setPositiveButton(R.string.dialog_close, null)
             .show()
     }
 

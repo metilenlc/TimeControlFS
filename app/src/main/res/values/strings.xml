@@ -27,4 +27,24 @@
     <string name="log_title">Журнал выполнения</string>
     <string name="log_empty">Журнал пуст</string>
     <string name="log_clear">Очистить</string>
+
+    <string name="about_title">О программе</string>
+    <string name="about_version">Версия: %1$s</string>
+    <string name="about_version_unavailable">не определена</string>
+    <string name="about_purpose_title">Назначение:</string>
+    <string name="about_purpose">Приложение предназначено для быстрого изменения системного времени Android на заданный интервал без необходимости перехода в системные настройки.\n\nОптимизировано для работы в режиме разделённого экрана совместно с Fallout Shelter. Также может использоваться с другими играми и приложениями, в которых требуется оперативное изменение системного времени.</string>
+    <string name="about_usage_title">Как пользоваться:</string>
+    <string name="about_usage">1. Установите и запустите Shizuku.\n2. Предоставьте приложению разрешение Shizuku.\n3. Выберите часы и минуты.\n4. Нажмите кнопку прибавления времени.\n5. Включите «Автовремя» для восстановления текущего времени.\n6. Нажмите «Сброс времени» для восстановления времени и обнуления общего сдвига.</string>
+    <string name="about_features_title">Особенности:</string>
+    <string name="about_features">Не требует root-прав. Работает через Shizuku. Поддерживает разделённый экран и сохраняет накопленный сдвиг.</string>
+    <string name="about_time_warning">Изменение системного времени может влиять на работу других приложений и системных служб.</string>
+    <string name="about_developer">Разработчик: METILEN</string>
+    <string name="about_email_address" translatable="false">metilenlc@gmail.com</string>
+    <string name="about_email">Email: %1$s</string>
+    <string name="about_email_open">Написать разработчику</string>
+    <string name="about_email_copy">Скопировать email</string>
+    <string name="about_email_app_unavailable">На устройстве нет приложения для отправки почты</string>
+    <string name="about_email_copied">Адрес скопирован</string>
+    <string name="about_copyright">© 2026 METILEN</string>
+    <string name="about_disclaimer">Независимое приложение, не связанное с разработчиками Fallout Shelter.</string>
 </resources>
