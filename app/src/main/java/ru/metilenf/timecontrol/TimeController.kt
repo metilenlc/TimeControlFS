@@ -32,7 +32,7 @@ class TimeController {
     )
         .daemon(false)
         .processNameSuffix("time_service")
-        .version(2)
+        .version(3)
 
     private data class ConnectedService(
         val service: ITimeService,
@@ -294,8 +294,21 @@ class TimeController {
         mainHandler.post { connectionLost(rejectedAttempt) }
     }
 
-    private fun callService(operation: (ITimeService) -> String): String {
+    private fun callService(
+        changesTimeByOffset: Boolean = false,
+        operation: (ITimeService) -> String
+    ): String {
         val connected = liveService() ?: return "ERROR: Service not connected"
+        var ipcStarted = false
+        fun ipcError(message: String): String {
+            val diagnostic = "ERROR: $message"
+            return if (changesTimeByOffset && ipcStarted) {
+                "$TIME_CHANGE_OUTCOME_UNKNOWN\n$diagnostic"
+            } else {
+                diagnostic
+            }
+        }
+
         return try {
             if (!hasPermission()) {
                 reportPermissionLost(connected)
@@ -305,15 +318,16 @@ class TimeController {
                 reportConnectionLost(connected)
                 return "ERROR: Service connection lost"
             }
+            ipcStarted = true
             operation(connected.service)
         } catch (_: DeadObjectException) {
             reportConnectionLost(connected)
-            "ERROR: Service connection lost"
+            ipcError("Service connection lost")
         } catch (e: SecurityException) {
             reportPermissionLost(connected)
-            "ERROR: Shizuku access denied: ${e.message ?: e.javaClass.simpleName}"
+            ipcError("Shizuku access denied: ${e.message ?: e.javaClass.simpleName}")
         } catch (e: Exception) {
-            "ERROR: ${e.message ?: e.javaClass.simpleName}"
+            ipcError("${e.message ?: e.javaClass.simpleName}")
         }
     }
 
@@ -351,7 +365,9 @@ class TimeController {
             return "ERROR: Invalid time offset"
         }
 
-        return callService { it.addTime(hours, tensOfMinutes, minutes) }
+        return callService(changesTimeByOffset = true) {
+            it.addTime(hours, tensOfMinutes, minutes)
+        }
     }
 
     // Возврат к автоматическому времени

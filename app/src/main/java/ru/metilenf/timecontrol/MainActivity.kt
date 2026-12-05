@@ -50,6 +50,7 @@ class MainActivity : AppCompatActivity() {
     private var totalOffsetMinutes = 0L
     private var updatingSwitch = false
     private var busy = false
+    private var cleanupWarningShown = false
     private var closed = false
     private var uiConnected = false
     private var permissionRequestCode: Int? = null
@@ -575,10 +576,47 @@ class MainActivity : AppCompatActivity() {
                     busy = false
 
                     onResult(result)
+                    showOperationWarning(result)
                     updateControls()
                 }
             }
         }
+    }
+
+    private fun showOperationWarning(result: String) {
+        if (isSuccessful(result)) {
+            cleanupWarningShown = false
+            return
+        }
+
+        val outcomeUnknown = result.startsWith(TIME_CHANGE_OUTCOME_UNKNOWN)
+        val serviceBlocked = result.lineSequence().any { it == TIME_SERVICE_CLEANUP_BLOCKED }
+        if (!outcomeUnknown && !serviceBlocked) return
+        if (serviceBlocked && cleanupWarningShown) return
+
+        val unknownOutcomeMessage =
+            "Системное время могло измениться. Общий сдвиг не обновлён. " +
+                "Проверьте системные часы перед повторным прибавлением времени."
+        val title: String
+        val message: String
+        if (serviceBlocked) {
+            cleanupWarningShown = true
+            title = "Служба времени заблокирована"
+            val blockedMessage =
+                "Выполнение команд заблокировано после ошибки очистки процесса. " +
+                    "Проверьте автоматическое время в системных настройках Android. " +
+                    "Закройте и снова откройте Time Control FS. Если ошибка сохраняется, перезапустите Shizuku"
+            message = if (outcomeUnknown) "$blockedMessage\n\n$unknownOutcomeMessage" else blockedMessage
+        } else {
+            title = "Результат не подтверждён"
+            message = unknownOutcomeMessage
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("OK", null)
+            .show()
     }
 
     private fun isSuccessful(result: String): Boolean {

@@ -5,9 +5,17 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
+internal const val TIME_CHANGE_OUTCOME_UNKNOWN = "ERROR: Time change outcome unknown"
+private const val TIME_SERVICE_CLEANUP_BLOCKED_REASON = "Time service blocked after command cleanup failure"
+internal const val TIME_SERVICE_CLEANUP_BLOCKED = "ERROR: $TIME_SERVICE_CLEANUP_BLOCKED_REASON"
+
 class TimeService : ITimeService.Stub() {
 
-    private data class CommandResult(val exitCode: Int?, val output: String) {
+    private data class CommandResult(
+        val exitCode: Int?,
+        val output: String,
+        val processStarted: Boolean = false
+    ) {
         val succeeded: Boolean get() = exitCode == 0
 
         fun format(): String =
@@ -35,8 +43,17 @@ class TimeService : ITimeService.Stub() {
     }
 
     @Synchronized
-    override fun setAutoTime(enabled: Boolean): String =
-        writeAutoTime(enabled).format()
+    override fun setAutoTime(enabled: Boolean): String {
+        val result = writeAutoTime(enabled)
+        if (!result.succeeded || !enabled) return result.format()
+
+        val confirmation = confirmAutoTime(true)
+        if (!confirmation.succeeded) {
+            return "ERROR: Unable to confirm automatic time was enabled\n${confirmation.format()}"
+        }
+
+        return result.format()
+    }
 
     @Synchronized
     override fun addTime(hours: Int, tensOfMinutes: Int, minutes: Int): String {
@@ -70,10 +87,15 @@ class TimeService : ITimeService.Stub() {
             CommandResult(null, "Target time overflow")
         }
 
-        return if (!result.succeeded && wasAutoTimeEnabled) {
+        val diagnostic = if (!result.succeeded && wasAutoTimeEnabled) {
             restoreAfterFailure(result)
         } else {
             result.format()
+        }
+        return if (result.processStarted && result.exitCode == null) {
+            "$TIME_CHANGE_OUTCOME_UNKNOWN\n$diagnostic"
+        } else {
+            diagnostic
         }
     }
 
@@ -124,7 +146,10 @@ class TimeService : ITimeService.Stub() {
 
     private fun runCommand(vararg arguments: String): CommandResult {
         if (cleanupFailed) {
-            return CommandResult(null, "Previous command cleanup failed; restart the time service")
+            return CommandResult(
+                null,
+                "$TIME_SERVICE_CLEANUP_BLOCKED_REASON\nPrevious command cleanup failed; restart the time service"
+            )
         }
 
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
@@ -159,9 +184,13 @@ class TimeService : ITimeService.Stub() {
             cleanupError = cleanUp(process, reader)
         }
 
-        val error = cleanupError ?: return result
+        val error = cleanupError ?: return result.copy(processStarted = true)
         cleanupFailed = true
-        return CommandResult(null, "$error\nCommand result:\n${result.format()}")
+        return CommandResult(
+            null,
+            "$TIME_SERVICE_CLEANUP_BLOCKED_REASON\n$error\nCommand result:\n${result.format()}",
+            processStarted = true
+        )
     }
 
     private fun cleanUp(process: java.lang.Process, reader: Thread): String? {
