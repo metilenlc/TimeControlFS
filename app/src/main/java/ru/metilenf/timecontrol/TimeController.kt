@@ -19,7 +19,7 @@ class TimeController {
     )
         .daemon(false)
         .processNameSuffix("time_service")
-        .version(1)
+        .version(2)
 
     var onConnectionChanged: ((Boolean) -> Unit)? = null
 
@@ -88,37 +88,33 @@ class TimeController {
         }
     }
 
-    // Выполнение команды
-    private fun execute(command: String): String {
+    private fun callService(operation: (ITimeService) -> String): String {
+        val connectedService = service ?: return "ERROR: Service not connected"
         return try {
-            service?.executeCommand(command)
-                ?: "ERROR: Service not connected"
+            operation(connectedService)
         } catch (e: Exception) {
-            "ERROR: ${e.message}"
+            "ERROR: ${e.message ?: e.javaClass.simpleName}"
         }
     }
 
     // Проверка полномочий
     fun checkIdentity(): String {
-        return execute("id")
+        return callService { it.checkIdentity() }
     }
+
     // Получение системного времени
     fun getSystemTime(): String {
-        return execute("date")
+        return callService { it.getSystemTime() }
     }
 
     // Проверка автоматического времени
     fun getAutoTime(): String {
-        return execute(
-            "cmd time_detector is_auto_detection_enabled"
-        )
+        return callService { it.getAutoTime() }
     }
 
     // Включение или отключение автовремени
     fun setAutoTime(enabled: Boolean): String {
-        return execute(
-            "cmd time_detector set_auto_detection_enabled $enabled"
-        )
+        return callService { it.setAutoTime(enabled) }
     }
 
     // Прибавление времени
@@ -127,29 +123,15 @@ class TimeController {
         tensOfMinutes: Int,
         minutes: Int
     ): String {
-
-        if (hours < 0 ||
+        if (hours !in 0..24 ||
             tensOfMinutes !in 0..5 ||
-            minutes !in 0..9
+            minutes !in 0..9 ||
+            hours + tensOfMinutes + minutes == 0
         ) {
             return "ERROR: Invalid time offset"
         }
 
-        val offsetMillis =
-            hours.toLong() * 3_600_000L +
-            tensOfMinutes.toLong() * 600_000L +
-            minutes.toLong() * 60_000L
-
-        if (offsetMillis <= 0L) {
-            return "ERROR: Invalid time offset"
-        }
-
-        val command =
-            "cmd time_detector set_auto_detection_enabled false" +
-            " && cmd alarm set-time " +
-            "\$(date +%s%3N | awk '{printf \"%.0f\", \$1+$offsetMillis}')"
-
-        return execute(command)
+        return callService { it.addTime(hours, tensOfMinutes, minutes) }
     }
 
     // Возврат к автоматическому времени
