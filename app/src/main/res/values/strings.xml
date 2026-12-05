@@ -1,3 +1,30 @@
 <resources>
     <string name="app_name">Time Control FS</string>
+    <string name="shizuku_permission_denied">Разрешение Shizuku отклонено</string>
+    <string name="shizuku_connection_lost">Соединение с Shizuku потеряно</string>
+    <string name="shizuku_service_connected">Служба подключена</string>
+    <string name="shizuku_not_running">Shizuku не запущен</string>
+    <string name="shizuku_permission_blocked">Shizuku: разрешение заблокировано</string>
+    <string name="shizuku_permission_settings_hint">Разрешите доступ в настройках Shizuku, если список приложений доступен.</string>
+    <string name="shizuku_connecting">Shizuku: подключение...</string>
+    <string name="connection_error">Ошибка: %1$s</string>
+    <string name="shizuku_permission_waiting">Shizuku: ожидание разрешения...</string>
+    <string name="shizuku_permission_timeout">Shizuku: нет ответа на запрос разрешения</string>
+    <string name="shizuku_permission_required">Shizuku: требуется разрешение</string>
+    <string name="shizuku_connected">Shizuku: OK</string>
+    <string name="shizuku_disconnected">Shizuku: нет связи</string>
+    <string name="time_outcome_unknown_message">Системное время могло измениться. Общий сдвиг не обновлён. Проверьте системные часы перед повторным прибавлением времени.</string>
+    <string name="time_service_blocked_title">Служба времени заблокирована</string>
+    <string name="time_service_blocked_message">Выполнение команд заблокировано после ошибки очистки процесса. Проверьте автоматическое время в системных настройках Android. Закройте и снова откройте Time Control FS. Если ошибка сохраняется, перезапустите Shizuku</string>
+    <string name="time_service_blocked_with_unknown_outcome">%1$s\n\n%2$s</string>
+    <string name="time_outcome_unknown_title">Результат не подтверждён</string>
+    <string name="dialog_ok">OK</string>
+    <string name="log_entry">[%1$s] %2$s</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_diagnostic_log">Диагностический журнал</string>
+    <string name="settings_check_shizuku_permissions">Проверить полномочия Shizuku</string>
+    <string name="dialog_close">Закрыть</string>
+    <string name="log_title">Журнал выполнения</string>
+    <string name="log_empty">Журнал пуст</string>
+    <string name="log_clear">Очистить</string>
 </resources>

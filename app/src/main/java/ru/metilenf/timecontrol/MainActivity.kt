@@ -11,6 +11,8 @@ import android.widget.Switch
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
+import androidx.core.graphics.toColorInt
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import rikka.shizuku.Shizuku
@@ -83,7 +85,7 @@ class MainActivity : AppCompatActivity() {
                     connectShizuku()
                 } else {
                     controller.invalidatePermission(server)
-                    appendLog("Разрешение Shizuku отклонено")
+                    appendLog(getString(R.string.shizuku_permission_denied))
                     showPermissionRequired()
                 }
             }
@@ -116,7 +118,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 clearPermissionRequest()
-                appendLog("Соединение с Shizuku потеряно")
+                appendLog(getString(R.string.shizuku_connection_lost))
                 updateConnectionStatus(false)
             }
         }
@@ -154,7 +156,7 @@ class MainActivity : AppCompatActivity() {
                     updateConnectionStatus(connected)
 
                     if (connected) {
-                        appendLog("Служба подключена")
+                        appendLog(getString(R.string.shizuku_service_connected))
                         refreshAutoTime()
                     }
                 }
@@ -294,7 +296,7 @@ class MainActivity : AppCompatActivity() {
             val server = Shizuku.getBinder()
             when {
                 server == null || !server.isBinderAlive -> {
-                    appendLog("Shizuku не запущен")
+                    appendLog(getString(R.string.shizuku_not_running))
                     updateConnectionStatus(false)
                 }
 
@@ -303,8 +305,8 @@ class MainActivity : AppCompatActivity() {
                     showPermissionRequired()
                     if (allowPermissionRequest) {
                         if (Shizuku.shouldShowRequestPermissionRationale()) {
-                            tvShizukuStatus.text = "Shizuku: разрешение заблокировано"
-                            appendLog("Разрешите доступ в настройках Shizuku, если список приложений доступен.")
+                            tvShizukuStatus.setText(R.string.shizuku_permission_blocked)
+                            appendLog(getString(R.string.shizuku_permission_settings_hint))
                         } else {
                             requestShizukuPermission(server)
                         }
@@ -317,15 +319,14 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 else -> {
-                    tvShizukuStatus.text =
-                        "Shizuku: подключение..."
+                    tvShizukuStatus.setText(R.string.shizuku_connecting)
 
                     controller.connect()
                 }
             }
         } catch (e: Exception) {
             clearPermissionRequest()
-            appendLog("Ошибка: ${e.message}")
+            appendLog(getString(R.string.connection_error, e.message.toString()))
             updateConnectionStatus(false)
         }
     }
@@ -337,12 +338,12 @@ class MainActivity : AppCompatActivity() {
         permissionRequestCode = requestCode
         permissionRequestServer = server
         btnConnect.isEnabled = false
-        tvShizukuStatus.text = "Shizuku: ожидание разрешения..."
+        tvShizukuStatus.setText(R.string.shizuku_permission_waiting)
         val timeout = Runnable {
             if (closed || permissionRequestCode != requestCode) return@Runnable
 
             clearPermissionRequest()
-            val message = "Shizuku: нет ответа на запрос разрешения"
+            val message = getString(R.string.shizuku_permission_timeout)
             tvShizukuStatus.text = message
             appendLog(message)
         }
@@ -361,7 +362,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPermissionRequired() {
         updateConnectionStatus(false)
-        tvShizukuStatus.text = "Shizuku: требуется разрешение"
+        tvShizukuStatus.setText(R.string.shizuku_permission_required)
     }
 
     private fun updateConnectionStatus(
@@ -369,16 +370,12 @@ class MainActivity : AppCompatActivity() {
     ) {
 
         uiConnected = connected
-        tvShizukuStatus.text = if (connected) {
-            "Shizuku: OK"
-        } else {
-            "Shizuku: нет связи"
-        }
+        tvShizukuStatus.setText(
+            if (connected) R.string.shizuku_connected else R.string.shizuku_disconnected
+        )
 
         tvShizukuStatus.setTextColor(
-            android.graphics.Color.parseColor(
-                if (connected) "#81C995" else "#F28B82"
-            )
+            (if (connected) "#81C995" else "#F28B82").toColorInt()
         )
 
         btnConnect.visibility = if (connected) {
@@ -594,28 +591,27 @@ class MainActivity : AppCompatActivity() {
         if (!outcomeUnknown && !serviceBlocked) return
         if (serviceBlocked && cleanupWarningShown) return
 
-        val unknownOutcomeMessage =
-            "Системное время могло измениться. Общий сдвиг не обновлён. " +
-                "Проверьте системные часы перед повторным прибавлением времени."
-        val title: String
+        val unknownOutcomeMessage = getString(R.string.time_outcome_unknown_message)
+        val title: Int
         val message: String
         if (serviceBlocked) {
             cleanupWarningShown = true
-            title = "Служба времени заблокирована"
-            val blockedMessage =
-                "Выполнение команд заблокировано после ошибки очистки процесса. " +
-                    "Проверьте автоматическое время в системных настройках Android. " +
-                    "Закройте и снова откройте Time Control FS. Если ошибка сохраняется, перезапустите Shizuku"
-            message = if (outcomeUnknown) "$blockedMessage\n\n$unknownOutcomeMessage" else blockedMessage
+            title = R.string.time_service_blocked_title
+            val blockedMessage = getString(R.string.time_service_blocked_message)
+            message = if (outcomeUnknown) {
+                getString(R.string.time_service_blocked_with_unknown_outcome, blockedMessage, unknownOutcomeMessage)
+            } else {
+                blockedMessage
+            }
         } else {
-            title = "Результат не подтверждён"
+            title = R.string.time_outcome_unknown_title
             message = unknownOutcomeMessage
         }
 
         AlertDialog.Builder(this)
             .setTitle(title)
             .setMessage(message)
-            .setPositiveButton("OK", null)
+            .setPositiveButton(R.string.dialog_ok, null)
             .show()
     }
 
@@ -634,7 +630,7 @@ class MainActivity : AppCompatActivity() {
         ).format(Date())
 
         logBuffer.appendLine(
-            "[$timestamp] $message"
+            getString(R.string.log_entry, timestamp, message)
         )
 
         if (logBuffer.length > 12000) {
@@ -651,11 +647,11 @@ class MainActivity : AppCompatActivity() {
     private fun showSettings() {
 
         AlertDialog.Builder(this)
-            .setTitle("Настройки")
+            .setTitle(R.string.settings_title)
             .setItems(
                 arrayOf(
-                    "Диагностический журнал",
-                    "Проверить полномочия Shizuku"
+                    getString(R.string.settings_diagnostic_log),
+                    getString(R.string.settings_check_shizuku_permissions)
                 )
             ) { _, which ->
 
@@ -674,39 +670,36 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
             }
-            .setNegativeButton("Закрыть", null)
+            .setNegativeButton(R.string.dialog_close, null)
             .show()
     }
 
     private fun showLog() {
 
         AlertDialog.Builder(this)
-            .setTitle("Журнал выполнения")
+            .setTitle(R.string.log_title)
             .setMessage(
                 logBuffer.toString().ifBlank {
-                    "Журнал пуст"
+                    getString(R.string.log_empty)
                 }
             )
-            .setNeutralButton("Очистить") { _, _ ->
+            .setNeutralButton(R.string.log_clear) { _, _ ->
 
                 logBuffer.clear()
                 tvLog.text = ""
             }
-            .setPositiveButton("Закрыть", null)
+            .setPositiveButton(R.string.dialog_close, null)
             .show()
     }
 
     private fun saveState() {
 
-        preferences.edit()
-            .putLong(
-                "total_offset",
-                totalOffsetMinutes
-            )
-            .putInt("hours", npHours.value)
-            .putInt("tens", npTensMinutes.value)
-            .putInt("minutes", npMinutes.value)
-            .apply()
+        preferences.edit {
+            putLong("total_offset", totalOffsetMinutes)
+            putInt("hours", npHours.value)
+            putInt("tens", npTensMinutes.value)
+            putInt("minutes", npMinutes.value)
+        }
     }
 
     private fun loadState() {
