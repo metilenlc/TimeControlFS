@@ -3,6 +3,7 @@ package ru.metilenf.timecontrol
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.view.View
 import android.widget.Button
@@ -19,6 +20,11 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
+
+    private companion object {
+        const val PERMISSION_TIMEOUT_MS = 60_000L
+        var nextPermissionRequestCode = 1001
+    }
 
     private val controller = TimeController()
     private val executor = Executors.newSingleThreadExecutor()
@@ -45,6 +51,10 @@ class MainActivity : AppCompatActivity() {
     private var updatingSwitch = false
     private var busy = false
     private var closed = false
+    private var uiConnected = false
+    private var permissionRequestCode: Int? = null
+    private var permissionRequestServer: IBinder? = null
+    private var permissionTimeout: Runnable? = null
 
     private val logBuffer = StringBuilder()
 
@@ -60,19 +70,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val permissionListener =
-        Shizuku.OnRequestPermissionResultListener {
-                requestCode, grantResult ->
+        Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+            runOnUiThread {
+                val server = permissionRequestServer
+                if (closed || requestCode != permissionRequestCode || server == null ||
+                    server !== Shizuku.getBinder() || !server.isBinderAlive
+                ) return@runOnUiThread
 
-            if (requestCode == 1001) {
-                runOnUiThread {
-                    if (grantResult ==
-                        PackageManager.PERMISSION_GRANTED
-                    ) {
-                        connectShizuku()
-                    } else {
-                        appendLog("Разрешение отклонено")
-                        updateConnectionStatus(false)
-                    }
+                clearPermissionRequest()
+                if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                    connectShizuku()
+                } else {
+                    controller.invalidatePermission(server)
+                    appendLog("Разрешение Shizuku отклонено")
+                    showPermissionRequired()
                 }
             }
         }
@@ -80,6 +91,11 @@ class MainActivity : AppCompatActivity() {
     private val binderReceivedListener =
         Shizuku.OnBinderReceivedListener {
             runOnUiThread {
+                if (closed) return@runOnUiThread
+                val server = Shizuku.getBinder()
+                if (permissionRequestServer != null && permissionRequestServer !== server) {
+                    clearPermissionRequest()
+                }
                 connectShizuku()
             }
         }
@@ -87,6 +103,18 @@ class MainActivity : AppCompatActivity() {
     private val binderDeadListener =
         Shizuku.OnBinderDeadListener {
             runOnUiThread {
+                if (closed) return@runOnUiThread
+
+                val server = Shizuku.getBinder()
+                if (server?.isBinderAlive == true) {
+                    if (permissionRequestServer != null && permissionRequestServer !== server) {
+                        clearPermissionRequest()
+                        connectShizuku()
+                    }
+                    return@runOnUiThread
+                }
+
+                clearPermissionRequest()
                 appendLog("Соединение с Shizuku потеряно")
                 updateConnectionStatus(false)
             }
@@ -223,7 +251,7 @@ class MainActivity : AppCompatActivity() {
     private fun initializeButtons() {
 
         btnConnect.setOnClickListener {
-            connectShizuku()
+            connectShizuku(allowPermissionRequest = true)
         }
 
         btnAddTime.setOnClickListener {
@@ -257,19 +285,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun connectShizuku() {
+    private fun connectShizuku(allowPermissionRequest: Boolean = false) {
 
-        if (closed) return
+        if (closed || permissionRequestCode != null) return
 
         try {
+            val server = Shizuku.getBinder()
             when {
-                !controller.isShizukuAvailable() -> {
+                server == null || !server.isBinderAlive -> {
                     appendLog("Shizuku не запущен")
                     updateConnectionStatus(false)
                 }
 
                 !controller.hasPermission() -> {
-                    controller.requestPermission()
+                    controller.invalidatePermission(server)
+                    showPermissionRequired()
+                    if (allowPermissionRequest) {
+                        if (Shizuku.shouldShowRequestPermissionRationale()) {
+                            tvShizukuStatus.text = "Shizuku: разрешение заблокировано"
+                            appendLog("Разрешите доступ в настройках Shizuku, если список приложений доступен.")
+                        } else {
+                            requestShizukuPermission(server)
+                        }
+                    }
                 }
 
                 controller.isConnected() -> {
@@ -285,15 +323,51 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         } catch (e: Exception) {
+            clearPermissionRequest()
             appendLog("Ошибка: ${e.message}")
             updateConnectionStatus(false)
         }
+    }
+
+    private fun requestShizukuPermission(server: IBinder) {
+        if (server !== Shizuku.getBinder() || !server.isBinderAlive) return
+
+        val requestCode = nextPermissionRequestCode++
+        permissionRequestCode = requestCode
+        permissionRequestServer = server
+        btnConnect.isEnabled = false
+        tvShizukuStatus.text = "Shizuku: ожидание разрешения..."
+        val timeout = Runnable {
+            if (closed || permissionRequestCode != requestCode) return@Runnable
+
+            clearPermissionRequest()
+            val message = "Shizuku: нет ответа на запрос разрешения"
+            tvShizukuStatus.text = message
+            appendLog(message)
+        }
+        permissionTimeout = timeout
+        handler.postDelayed(timeout, PERMISSION_TIMEOUT_MS)
+        controller.requestPermission(requestCode)
+    }
+
+    private fun clearPermissionRequest() {
+        permissionTimeout?.let { handler.removeCallbacks(it) }
+        permissionTimeout = null
+        permissionRequestCode = null
+        permissionRequestServer = null
+        btnConnect.isEnabled = true
+    }
+
+    private fun showPermissionRequired() {
+        updateConnectionStatus(false)
+        tvShizukuStatus.text = "Shizuku: требуется разрешение"
     }
 
     private fun updateConnectionStatus(
         connected: Boolean
     ) {
 
+        uiConnected = connected
         tvShizukuStatus.text = if (connected) {
             "Shizuku: OK"
         } else {
@@ -318,7 +392,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateControls() {
 
         val available =
-            controller.isConnected() && !busy
+            uiConnected && controller.isConnected() && !busy
 
         btnAddTime.isEnabled =
             available && selectedMinutes() > 0
@@ -624,6 +698,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
 
         closed = true
+        clearPermissionRequest()
 
         handler.removeCallbacksAndMessages(null)
 
