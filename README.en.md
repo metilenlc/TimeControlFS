@@ -59,13 +59,13 @@ Version 1.0.0 has been tested on a OnePlus 15 running Android 17.
 
 ## Download
 
-The latest signed application release is available in the [GitHub Releases](https://github.com/metilenlc/TimeControlFS/releases) section.
+The release is available from [GitHub Releases](https://github.com/metilenlc/TimeControlFS/releases) as a ZIP archive containing the signed APK and license documents.
 
 ## Installation
 
 1. Install [Shizuku](https://shizuku.rikka.app/).
 2. Start the Shizuku service by following the instructions for your device.
-3. Download the Time Control FS APK from GitHub Releases.
+3. Download the Time Control FS ZIP archive from GitHub Releases and extract the APK before installation.
 4. Install the application, allowing installation from the selected source if necessary.
 5. Launch Time Control FS.
 6. Grant the application Shizuku permission.
@@ -230,7 +230,9 @@ Version history and major changes are documented in [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 
-The terms of use and distribution of the source code are defined in the LICENSE file.
+The original source code of Time Control FS is distributed under the MIT license. The full text is available in [LICENSE](LICENSE).
+
+Third-party components are distributed under their respective licenses. The component list, license texts, and notices are available in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Rights to third-party materials and trademarks remain with their respective owners.
 
 ## Author
 
