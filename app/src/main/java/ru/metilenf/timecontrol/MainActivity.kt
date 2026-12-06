@@ -597,7 +597,7 @@ class MainActivity : AppCompatActivity() {
         val outcomeUnknown = result.startsWith(TIME_CHANGE_OUTCOME_UNKNOWN)
         val serviceBlocked = result.lineSequence().any { it == TIME_SERVICE_CLEANUP_BLOCKED }
         if (!outcomeUnknown && !serviceBlocked) return
-        if (serviceBlocked && cleanupWarningShown) return
+        if (serviceBlocked && cleanupWarningShown && !outcomeUnknown) return
 
         val unknownOutcomeMessage = getString(R.string.time_outcome_unknown_message)
         val title: Int
