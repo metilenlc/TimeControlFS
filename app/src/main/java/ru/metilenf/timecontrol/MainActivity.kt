@@ -5,7 +5,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -21,6 +20,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.core.graphics.toColorInt
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import rikka.shizuku.Shizuku
@@ -701,7 +701,7 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.about_email, email)
 
         content.findViewById<Button>(R.id.btnAboutEmail).setOnClickListener {
-            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
+            val intent = Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri())
             try {
                 startActivity(intent)
             } catch (_: ActivityNotFoundException) {

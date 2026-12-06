@@ -6,9 +6,9 @@
     <string name="shizuku_not_running">Shizuku не запущен</string>
     <string name="shizuku_permission_blocked">Shizuku: разрешение заблокировано</string>
     <string name="shizuku_permission_settings_hint">Разрешите доступ в настройках Shizuku, если список приложений доступен.</string>
-    <string name="shizuku_connecting">Shizuku: подключение...</string>
+    <string name="shizuku_connecting">Shizuku: подключение…</string>
     <string name="connection_error">Ошибка: %1$s</string>
-    <string name="shizuku_permission_waiting">Shizuku: ожидание разрешения...</string>
+    <string name="shizuku_permission_waiting">Shizuku: ожидание разрешения…</string>
     <string name="shizuku_permission_timeout">Shizuku: нет ответа на запрос разрешения</string>
     <string name="shizuku_permission_required">Shizuku: требуется разрешение</string>
     <string name="shizuku_connected">Shizuku: OK</string>
@@ -27,6 +27,19 @@
     <string name="log_title">Журнал выполнения</string>
     <string name="log_empty">Журнал пуст</string>
     <string name="log_clear">Очистить</string>
+
+    <string name="settings_icon_glyph" translatable="false">⚙</string>
+    <string name="connect_button">Подключить</string>
+    <string name="initial_system_time" translatable="false">09:04:38</string>
+    <string name="initial_system_date" translatable="false">03.12.2026</string>
+    <string name="total_offset_label">Общий сдвиг</string>
+    <string name="initial_total_offset" translatable="false">+00:00</string>
+    <string name="hours_picker_label">Ч</string>
+    <string name="tens_of_minutes_picker_label">10м</string>
+    <string name="minutes_picker_label">М</string>
+    <string name="initial_add_time_label" translatable="false">+00:15</string>
+    <string name="automatic_time_label">Автовремя</string>
+    <string name="restore_time_button">Сброс времени</string>
 
     <string name="about_title">О программе</string>
     <string name="about_version">Версия: %1$s</string>

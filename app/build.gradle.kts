@@ -52,8 +52,8 @@ dependencies {
     implementation(libs.material)
 
     // Shizuku API
-    implementation("dev.rikka.shizuku:api:13.1.5")
-    implementation("dev.rikka.shizuku:provider:13.1.5")
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     // Тестирование
     testImplementation(libs.junit)

@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.toColorInt
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -143,14 +144,14 @@ class CompactNumberPicker @JvmOverloads constructor(
 
         val shape = GradientDrawable().apply {
 
-            setColor(Color.parseColor("#30363D"))
+            setColor("#30363D".toColorInt())
 
             cornerRadius = dp(8).toFloat()
         }
 
         val ripple = RippleDrawable(
             ColorStateList.valueOf(
-                Color.parseColor("#55FFFFFF")
+                "#55FFFFFF".toColorInt()
             ),
             shape,
             null
@@ -164,7 +165,7 @@ class CompactNumberPicker @JvmOverloads constructor(
             gravity = Gravity.CENTER
 
             setTextColor(
-                Color.parseColor("#C4D5F5")
+                "#C4D5F5".toColorInt()
             )
 
             includeFontPadding = false

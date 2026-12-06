@@ -31,7 +31,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Shizuku: OK"
+                android:text="@string/shizuku_connected"
                 android:textColor="#81C995"
                 android:textSize="11sp"
                 android:maxLines="1"/>
@@ -43,11 +43,11 @@
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="0dp"
-                android:text="⚙"
+                android:text="@string/settings_icon_glyph"
                 android:textSize="22sp"
                 android:textColor="#C4D5F5"
                 android:backgroundTint="#30363D"
-                android:contentDescription="Настройки"/>
+                android:contentDescription="@string/settings_title"/>
 
         </LinearLayout>
 
@@ -57,7 +57,7 @@
             android:layout_height="40dp"
             android:minHeight="0dp"
             android:padding="0dp"
-            android:text="Подключить"
+            android:text="@string/connect_button"
             android:textSize="12sp"
             android:textAllCaps="false"
             android:textColor="#C4D5F5"
@@ -70,7 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="09:04:38"
+            android:text="@string/initial_system_time"
             android:textSize="30sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
@@ -87,7 +87,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="03.12.2026"
+            android:text="@string/initial_system_date"
             android:textSize="14sp"
             android:textColor="#A0A8B6"
             android:includeFontPadding="false"/>
@@ -105,7 +105,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Общий сдвиг"
+            android:text="@string/total_offset_label"
             android:textColor="#A0A8B6"
             android:textSize="14sp"/>
 
@@ -114,7 +114,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="+00:00"
+            android:text="@string/initial_total_offset"
             android:textSize="36sp"
             android:textStyle="bold"
             android:fontFamily="monospace"
@@ -155,7 +155,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="24dp"
                     android:gravity="center"
-                    android:text="Ч"
+                    android:text="@string/hours_picker_label"
                     android:textColor="#A0A8B6"
                     android:textSize="16sp"/>
 
@@ -179,7 +179,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="24dp"
                     android:gravity="center"
-                    android:text="10м"
+                    android:text="@string/tens_of_minutes_picker_label"
                     android:textColor="#A0A8B6"
                     android:textSize="16sp"/>
 
@@ -203,7 +203,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="24dp"
                     android:gravity="center"
-                    android:text="М"
+                    android:text="@string/minutes_picker_label"
                     android:textColor="#A0A8B6"
                     android:textSize="16sp"/>
 
@@ -242,7 +242,7 @@
             android:minHeight="0dp"
             android:paddingStart="0dp"
             android:paddingEnd="0dp"
-            android:text="+00:15"
+            android:text="@string/initial_add_time_label"
             android:textSize="28sp"
             android:textStyle="bold"
             android:fontFamily="monospace"
@@ -264,7 +264,7 @@
 			android:layout_marginStart="4dp"
 			android:layout_marginEnd="4dp"
 			android:gravity="center_vertical"
-			android:text="Автовремя"
+			android:text="@string/automatic_time_label"
 			android:textSize="16sp"
 			android:textColor="#FFFFFF"
 			android:switchMinWidth="64dp"
@@ -293,7 +293,7 @@
             android:minHeight="0dp"
             android:paddingStart="0dp"
             android:paddingEnd="0dp"
-            android:text="Сброс времени"
+            android:text="@string/restore_time_button"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textAllCaps="false"
