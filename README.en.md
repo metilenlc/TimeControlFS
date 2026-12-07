@@ -243,8 +243,6 @@ Third-party components are distributed under their respective licenses. The comp
 
 ## Disclaimer
 
-Time Control FS is an independent application and is not affiliated with the developers of Fallout Shelter.
-
-The names of games and third-party applications are used solely to describe compatibility and demonstrate usage scenarios.
+Fallout Shelter and the game content shown in the screenshots belong to their respective rights holders. Screenshots are used solely to demonstrate the functionality of Time Control FS. The MIT license does not apply to game content or trademarks. Time Control FS is an independent application and is not affiliated with Bethesda or ZeniMax.
 
 © 2026 METILEN

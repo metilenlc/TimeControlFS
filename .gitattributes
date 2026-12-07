@@ -1,0 +1,4 @@
+# Gradle Wrapper scripts
+/gradlew text eol=lf
+/gradlew.bat text eol=crlf
+/gradle/wrapper/gradle-wrapper.properties text eol=lf

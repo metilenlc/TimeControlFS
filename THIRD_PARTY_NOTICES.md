@@ -86,6 +86,17 @@ This inventory covers the 66 unique artifacts in the `package` section of the re
 - Guava publishes the [ListenableFuture 1.0 artifact](https://central.sonatype.com/artifact/com.google.guava/listenablefuture/1.0). The [upstream ListenableFuture source header](https://github.com/google/guava/blob/v27.0/guava/src/com/google/common/util/concurrent/ListenableFuture.java) reads: Copyright (C) 2007 The Guava Authors.
 - Error Prone 2.15.0 publishes [COPYING](https://github.com/google/error-prone/blob/v2.15.0/COPYING). Its [CheckReturnValue source header](https://github.com/google/error-prone/blob/v2.15.0/annotations/src/main/java/com/google/errorprone/annotations/CheckReturnValue.java) reads: Copyright 2017 The Error Prone Authors.
 
+## Gradle Wrapper (Build Tooling)
+
+Gradle Wrapper 9.6.0 is part of the build tooling distributed with the source repository. It is not included in the APK and is outside the packaged artifact inventory above.
+
+The Wrapper scripts carry the following original copyright notices:
+
+- `gradlew`: `Copyright © 2015 the original authors.`
+- `gradlew.bat`: `Copyright 2015 the original author or authors.`
+
+The Wrapper is distributed under the Apache License, Version 2.0. The full text is reproduced in the [Apache License, Version 2.0 section](#apache-license-version-20). [Gradle source repository](https://github.com/gradle/gradle) · [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+
 ## Shizuku API - MIT License
 
 Applies to Shizuku API, Provider, AIDL, and Shared, version 13.1.5. [Original LICENSE at the 13.1.5 patch-version commit](https://github.com/RikkaApps/Shizuku-API/blob/fc653fa67b73388be5643763d30a5b11fec2c7cb/LICENSE).
